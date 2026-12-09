@@ -83,7 +83,7 @@ const Privacy = () => {
             <ul className="list-disc list-inside text-muted-foreground space-y-2 mb-4">
               <li><strong>Packaging suppliers:</strong> to get you a price, we share the packaging specification (item, size, volumes, print and material). We don't share your name or contact details with suppliers unless you agree.</li>
               <li><strong>Service providers who process data on our behalf:</strong>
-                <ul className="list-disc list-inside text-muted-foreground space-y-2 mb-4">
+                <ul className="list-disc list-inside text-muted-foreground space-y-2 mb-4 ml-6">
                   <li><strong>Supabase:</strong> stores form submissions and runs our website's forms</li>
                   <li><strong>Web3Forms:</strong> sends us an email when you submit a form</li>
                   <li><strong>Klaviyo:</strong> sends our newsletter and marketing emails, only if you have opted in</li>
