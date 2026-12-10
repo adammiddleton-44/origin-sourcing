@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useIsFetching } from "@tanstack/react-query";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 
 declare global {
   interface Window {
@@ -9,11 +9,14 @@ declare global {
 }
 
 export function usePrerenderReady(ready: boolean) {
+  const queryClient = useQueryClient();
   const fetching = useIsFetching();
   useEffect(() => {
-    if (ready && fetching === 0) {
+    // Also check the live count: child components that mounted in this same
+    // render start their queries in effects, after `fetching` was read.
+    if (ready && fetching === 0 && queryClient.isFetching() === 0) {
       window.prerenderReady = true;
       window.__prerenderReadyAt = Math.round(performance.now());
     }
-  }, [ready, fetching]);
+  }, [ready, fetching, queryClient]);
 }
