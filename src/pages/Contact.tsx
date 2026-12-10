@@ -204,6 +204,7 @@ const Contact = () => {
             <p className="text-lg text-muted-foreground">
               Ready to transform your packaging supply chain? Let's start a conversation about how we can help your business.
             </p>
+            <p className="text-muted-foreground mt-4">Want a quick number first? <a href="/price-check" className="text-primary hover:underline">Get a free price check on one packaging item</a>.</p>
           </div>
         </div>
       </section>
