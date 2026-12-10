@@ -25,7 +25,7 @@ export function SEO({
   title,
   description = DEFAULT_DESCRIPTION,
   canonical,
-  ogImage = DEFAULT_OG_IMAGE,
+  ogImage,
   ogType = "website",
   article,
   noindex = false,
@@ -37,6 +37,8 @@ export function SEO({
       : `${title} | Origin Sourcing`
     : DEFAULT_TITLE;
   const fullCanonical = canonical ? `${BASE_URL}${canonical}` : BASE_URL;
+  // page_seo rows can hold null, which a default parameter does not replace
+  const image = ogImage || DEFAULT_OG_IMAGE;
 
   return (
     <Helmet>
@@ -52,7 +54,7 @@ export function SEO({
       <meta property="og:description" content={description} />
       <meta property="og:type" content={ogType} />
       <meta property="og:url" content={fullCanonical} />
-      <meta property="og:image" content={ogImage} />
+      <meta property="og:image" content={image} />
       <meta property="og:site_name" content="Origin Sourcing" />
       <meta property="og:locale" content="en_GB" />
 
@@ -60,7 +62,7 @@ export function SEO({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={ogImage} />
+      <meta name="twitter:image" content={image} />
 
       {/* Article Meta (for blog posts) */}
       {article?.publishedTime && (
