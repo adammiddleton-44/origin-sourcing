@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free packaging price check | Origin Sourcing</title>
+<meta name="description" content="Tell us about one packaging item you buy. We'll send your delivered price through Origin Sourcing, side by side with what you pay now.">
+<link rel="canonical" href="https://www.originsourcing.co.uk/price-check">
+<style>
+  :root {
+    --blue: #0058CC;
+    --green: #10B77F;
+    --ink: #1F2937;
+    --muted: #65758B;
+    --page: #F2F4F8;
+    --card: #FCFCFD;
+    --border: rgba(215, 223, 234, 0.5);
+    --error: #B42318;
+    --blue-10: rgba(0, 88, 204, 0.1);
+    --control-border: #D7DFEA; /* same colour as --border at full strength, so pills and boxes stay visible on cards */
+    --heading: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --text: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font: 400 16px/1.5 var(--text);
+    color: var(--ink);
+    background-color: var(--page);
+    background-image: linear-gradient(to bottom right, #F3F7FC, #F2F4F8, #F4FBF9);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { font-family: var(--heading); font-weight: 700; margin: 0; }
+  a { color: var(--blue); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  .site { display: flex; align-items: center; gap: 12px; padding: 22px 0 26px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; text-decoration: none; }
+  .brand img { display: block; height: 44px; width: auto; }
+  .tag { color: var(--muted); font-size: 15px; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 56px; }
+  .col { min-width: 0; }
+
+  /* Intro */
+  .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--blue-10); color: var(--blue); font-weight: 600; font-size: 14px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 16px 0 12px; letter-spacing: -0.01em; }
+  .grad { background: linear-gradient(90deg, var(--blue), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .lead { margin: 0 0 24px; color: var(--muted); max-width: 620px; }
+
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 1px 2px rgba(31, 41, 55, 0.04), 0 8px 24px rgba(31, 41, 55, 0.04); }
+  .card + .card { margin-top: 16px; }
+  .card h2 { font-size: 20px; line-height: 1.3; }
+
+  /* Fields */
+  .field { margin-top: 20px; }
+  .lbl { display: block; font-weight: 600; margin-bottom: 8px; }
+  .help { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .err { font-size: 13px; color: var(--error); margin: 6px 0 0; font-weight: 600; }
+  .hint { font-size: 13px; color: var(--muted); font-style: italic; margin: 0; }
+
+  input[type="text"], input[type="email"], input[type="tel"] {
+    width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--control-border); border-radius: 12px;
+    background: #fff; font: inherit; color: var(--ink);
+  }
+  input::placeholder { color: #9AA6B6; }
+  input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-10); }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  input:disabled { background: #F2F4F8; color: var(--muted); cursor: not-allowed; }
+
+  .money { position: relative; }
+  .money span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .money input { padding-left: 30px; }
+  .money input:disabled + span, .money.is-disabled span { opacity: 0.5; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .price-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .price-row .money { flex: 1 1 160px; }
+
+  /* Pills */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--control-border);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 15px; line-height: 1.3; text-align: left;
+    transition: background-color .12s, border-color .12s;
+  }
+  .pill:hover:not(:disabled) { border-color: var(--blue); }
+  .pill[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .pill:disabled { opacity: 0.45; cursor: not-allowed; }
+  .invoice-pill { margin-top: 10px; }
+
+  /* Tiles */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 44px; padding: 16px 8px 14px;
+    border: 1px solid var(--control-border); border-radius: 12px; background: var(--card); cursor: pointer; font-weight: 600;
+    transition: background-color .12s, border-color .12s, box-shadow .12s;
+  }
+  .tile:hover { border-color: var(--blue); }
+  .tile .ico {
+    width: 48px; height: 48px; border-radius: 12px; background: var(--blue-10); color: var(--blue);
+    font-family: var(--heading); font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: center;
+  }
+  .tile[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); background: var(--blue-10); }
+  .tile[aria-pressed="true"] .ico { background: #fff; }
+
+  /* More details */
+  .more-toggle {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 24px;
+    padding: 10px 14px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--card); cursor: pointer; font-weight: 600;
+  }
+  .more-toggle .chev { transition: transform .15s; color: var(--muted); }
+  .more-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .more-panel { border-left: 3px solid var(--blue-10); padding-left: 16px; margin-top: 4px; }
+
+  /* Photo, artwork or invoice note (sent by email reply, no upload) */
+  .note { margin-top: 24px; padding: 14px 16px; border-radius: 12px; background: var(--blue-10); font-size: 15px; }
+  .note strong { display: block; color: var(--blue); margin-bottom: 2px; }
+  .note span { color: var(--ink); }
+
+  /* Summary */
+  .summary h2 { font-size: 22px; margin-bottom: 8px; }
+  .sumrows { margin: 0; }
+  .sumrow { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--control-border); }
+  .sumrow dt { color: var(--muted); flex: 0 0 auto; max-width: 45%; }
+  .sumrow dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+  .sumrow dd.empty { color: var(--muted); font-style: italic; font-weight: 400; }
+  .next { margin-top: 20px; }
+  .next h3 { font-family: var(--text); font-weight: 600; font-size: 16px; }
+  .next ol { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+  .next li + li { margin-top: 4px; }
+  .submit {
+    display: block; width: 100%; margin-top: 20px; min-height: 54px; padding: 14px 18px; border: 0; border-radius: 12px;
+    background: var(--blue); color: #fff; font-weight: 600; font-size: 17px; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 88, 204, 0.22);
+  }
+  .submit:hover { background: #004BB0; }
+  .proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+  .proof span { font-size: 13px; color: var(--muted); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--control-border); background: var(--card); }
+  .privacy { font-size: 13px; color: var(--muted); text-align: center; margin: 12px 0 0; }
+  .optin { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .optin input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--blue); }
+  .senderr { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: #FEF3F2; color: var(--error); font-size: 14px; }
+  .submit:disabled { opacity: 0.7; cursor: progress; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .foot { text-align: center; font-size: 13px; color: var(--muted); padding: 8px 0 40px; }
+  .foot a { color: var(--muted); }
+
+  /* Thank-you */
+  .thanks { max-width: 680px; margin: 8px auto 64px; text-align: center; padding: 40px 32px; }
+  .tick { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; }
+  .thanks h1 { font-size: 32px; margin: 0 0 12px; outline: none; }
+  .thanks p { color: var(--muted); margin: 0 auto; max-width: 540px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+  .btn-primary { background: var(--blue); color: #fff; margin-top: 24px; box-shadow: 0 6px 16px rgba(0, 88, 204, 0.22); }
+  .btn-primary:hover { background: #004BB0; }
+  .btn-secondary { background: var(--card); color: var(--blue); border: 1px solid var(--control-border); margin-top: 14px; }
+  .btn-secondary:hover { border-color: var(--blue); }
+  .range { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--control-border); }
+  .range h2 { font-size: 20px; margin-bottom: 6px; }
+
+  @media (max-width: 899.98px) {
+    .wrap { padding: 0 16px; }
+    .site { flex-direction: column; gap: 2px; padding: 18px 0 20px; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    h1 { font-size: 28px; }
+    .thanks h1 { font-size: 26px; }
+    .card { padding: 20px 16px; }
+    .thanks { padding: 32px 20px; }
+  }
+  @media (max-width: 599.98px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .tile { padding: 14px 4px 12px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/"><img src="/price-check/origin-logo.webp" alt="Origin Sourcing" width="220" height="44"></a>
+    <span class="tag">Packaging sourcing for multi-site food businesses</span>
+  </header>
+
+  <main id="formView" class="layout">
+    <!-- Left column: the form -->
+    <div class="col">
+      <span class="badge">Free price check</span>
+      <h1>Price <span class="grad">one packaging line</span></h1>
+      <p class="lead">Tell us about one packaging item you buy now. We'll come back with your delivered price through Origin Sourcing, side by side with what you pay now. Saving or not, you'll get a straight answer.</p>
+
+      <!-- Section 1 -->
+      <section class="card" aria-labelledby="h-s1">
+        <h2 id="h-s1">What do you want priced?</h2>
+        <div id="f-type">
+          <div class="tiles" id="tiles" role="group" aria-labelledby="h-s1"></div>
+          <p class="err" id="err-type" hidden></p>
+        </div>
+        <div class="field" id="f-subType" hidden>
+          <span class="lbl" id="l-subType">Which type?</span>
+          <div class="pills" id="subTypePills" role="group" aria-labelledby="l-subType"></div>
+          <p class="err" id="err-subType" hidden></p>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="card" aria-labelledby="h-s2">
+        <h2 id="h-s2">About the item</h2>
+
+        <div class="field" id="f-size">
+          <label class="lbl" for="size">Size</label>
+          <input type="text" id="size" maxlength="60" autocomplete="off" placeholder="Pick an item first" aria-describedby="err-size">
+          <p class="err" id="err-size" hidden></p>
+        </div>
+
+        <div class="field" id="f-price">
+          <label class="lbl" for="amount" id="l-price">Current price</label>
+          <div class="price-row">
+            <div class="money" id="moneyWrap">
+              <input type="text" id="amount" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="price-help err-price">
+              <span aria-hidden="true">£</span>
+            </div>
+            <div class="pills" id="perPills" role="group" aria-label="Price is per unit or per case"></div>
+          </div>
+          <p class="help" id="price-help">Excluding VAT, as you pay today.</p>
+          <div class="invoice-pill">
+            <button type="button" class="pill" id="invoicePill" aria-pressed="false">I'll send an invoice instead</button>
+          </div>
+          <p class="err" id="err-price" hidden></p>
+        </div>
+
+        <div class="field" id="f-units" hidden>
+          <label class="lbl" for="units">Units per case</label>
+          <input type="text" id="units" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="e.g. 1000" aria-describedby="err-units">
+          <p class="err" id="err-units" hidden></p>
+        </div>
+
+        <div class="field" id="f-volume">
+          <span class="lbl" id="l-volume">Yearly volume (units a year)</span>
+          <div class="pills" id="volumePills" role="group" aria-labelledby="l-volume"></div>
+          <p class="err" id="err-volume" hidden></p>
+        </div>
+
+        <div class="field" id="f-print">
+          <span class="lbl" id="l-print">Print colours</span>
+          <div class="pills" id="printPills" role="group" aria-labelledby="l-print"></div>
+          <p class="err" id="err-print" hidden></p>
+        </div>
+
+        <button type="button" class="more-toggle" id="moreToggle" aria-expanded="false" aria-controls="morePanel">
+          <span>More details (optional)</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="more-panel" id="morePanel" hidden>
+          <div class="field">
+            <span class="lbl" id="l-material">Material</span>
+            <p class="hint" id="materialHint">Pick an item first.</p>
+            <div class="pills" id="materialPills" role="group" aria-labelledby="l-material"></div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-coverage">Print coverage</span>
+            <div class="pills" id="coveragePills" role="group" aria-labelledby="l-coverage"></div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-deliveries">Deliveries</span>
+            <div class="pills" id="deliveriesPills" role="group" aria-labelledby="l-deliveries"></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Have a photo, artwork or invoice for this item?</strong>
+          <span>Reply to our email with it once we're in touch. Artwork helps us check print coverage and material. An invoice shows us what you pay now.</span>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="card" aria-labelledby="h-s3">
+        <h2 id="h-s3">About you</h2>
+        <div class="grid2">
+          <div class="field" id="f-name">
+            <label class="lbl" for="name">Name</label>
+            <input type="text" id="name" maxlength="100" autocomplete="name" aria-describedby="err-name">
+            <p class="err" id="err-name" hidden></p>
+          </div>
+          <div class="field" id="f-email">
+            <label class="lbl" for="email">Work email</label>
+            <input type="email" id="email" maxlength="254" autocomplete="email" inputmode="email" aria-describedby="err-email">
+            <p class="err" id="err-email" hidden></p>
+          </div>
+          <div class="field" id="f-company">
+            <label class="lbl" for="company">Company</label>
+            <input type="text" id="company" maxlength="120" autocomplete="organization" aria-describedby="err-company">
+            <p class="err" id="err-company" hidden></p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="phone">Phone (optional)</label>
+            <input type="tel" id="phone" maxlength="30" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl" id="l-sites">Number of sites (optional)</span>
+          <div class="pills" id="sitesPills" role="group" aria-labelledby="l-sites"></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="spend">Total packaging spend a year (optional)</label>
+          <div class="money">
+            <input type="text" id="spend" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 60,000" aria-describedby="spend-help">
+            <span aria-hidden="true">£</span>
+          </div>
+          <p class="help" id="spend-help">Helps us see what else might be worth pricing.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right column: summary -->
+    <aside class="col">
+      <div class="card summary" aria-labelledby="h-sum">
+        <h2 id="h-sum">Your line</h2>
+        <dl class="sumrows" aria-live="polite">
+          <div class="sumrow"><dt>Item</dt><dd id="sum-item"></dd></div>
+          <div class="sumrow"><dt>Size</dt><dd id="sum-size"></dd></div>
+          <div class="sumrow"><dt>Yearly volume</dt><dd id="sum-volume"></dd></div>
+          <div class="sumrow"><dt>Print</dt><dd id="sum-print"></dd></div>
+          <div class="sumrow"><dt>Current price</dt><dd id="sum-price"></dd></div>
+        </dl>
+        <div class="next">
+          <h3>What happens next</h3>
+          <ol>
+            <li>We confirm the details by the next working day.</li>
+            <li>We ask our suppliers to quote like for like.</li>
+            <li>You get your delivered price within 5 working days, saving or not.</li>
+          </ol>
+        </div>
+        <label class="optin" for="marketing"><input type="checkbox" id="marketing"> <span>Send me occasional packaging cost tips and updates from Origin Sourcing.</span></label>
+        <div class="hp" aria-hidden="true"><input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off"></div>
+        <p class="senderr" id="sendErr" role="alert" hidden></p>
+        <button type="button" class="submit" id="submitBtn">Get my price check →</button>
+        <div class="proof">
+          <span>Free, no obligation</span>
+          <span>Reply by the next working day</span>
+          <span>Straight answer, saving or not</span>
+        </div>
+        <p class="privacy">We use your details only to reply about this price check. If you tick the box, we'll also send occasional updates. You can unsubscribe at any time. <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a>.</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Thank-you state -->
+  <main id="thanksView" hidden>
+    <section class="card thanks">
+      <div class="tick" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1 id="thanksHeading" tabindex="-1"></h1>
+      <p id="thanksBody"></p>
+      <a class="btn btn-primary" href="https://app.apollo.io/#/meet/adam_middleton_851/30-min" target="_blank" rel="noopener noreferrer">Book a call</a>
+      <div class="range">
+        <h2>Want your whole range priced?</h2>
+        <p>Reply to our email and ask for the full audit template. Fill in your top items, send it back, and we'll tender the lot.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">© Origin Sourcing Limited · <a href="/privacy">Privacy</a> · <a href="/">Back to originsourcing.co.uk</a></footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Option lists (from the PRD, which matches packaging-options.csv) ----------
+  var TYPES = {
+    'Cups':       { letter: 'C', size: 'e.g. 8oz',
+                    sub: ['Hot coffee cup', 'Clear cold cup', 'Not sure'],
+                    mat: ['Single wall', 'Double wall', 'Ripple wall', 'Clear PET', 'Clear RPET', 'Compostable PLA', 'Not sure'] },
+    'Food boxes': { letter: 'F', size: 'e.g. 10 x 10 x 8 cm',
+                    sub: ['Folding carton (burger, chicken)', 'Corrugated (heavier, such as cupcakes)', 'Not sure'],
+                    mat: ['Folding carton (board)', 'Corrugated Board', 'Kraftpack', 'Not sure'] },
+    'Bags':       { letter: 'B', size: 'e.g. 320x160x390mm',
+                    sub: ['Grab bag', 'Twisted handle', 'Flat handle', 'Not sure'],
+                    mat: ['Kraft paper', 'White paper', 'Not sure'] },
+    'Napkins':    { letter: 'N', size: 'e.g. 33 x 33 cm',
+                    sub: null,
+                    mat: ['1 ply', '2 ply', '3 ply', 'Not sure'] },
+    'Papers':     { letter: 'P', size: 'e.g. 380 x 275 mm',
+                    sub: ['Tissue', 'Greaseproof', 'Not sure'],
+                    mat: ['Tissue', 'Greaseproof', 'Not sure'] },
+    'Stickers':   { letter: 'S', size: 'e.g. 50 mm circle',
+                    sub: ['Circle', 'Rectangle', 'Square', 'Custom shape', 'Not sure'],
+                    mat: ['Paper', 'Vinyl', 'Compostable', 'Not sure'] }
+  };
+  // Simple line icons for the tiles (fixed markup, no user input)
+  var ICON_PATHS = {
+    'Cups': '<path d="M5 5.5h14v2.5H5z"/><path d="M6.5 8l1.5 12.5h8L17.5 8"/><path d="M7.3 13.5h9.4"/>',
+    'Food boxes': '<path d="M3 9l9-4 9 4-9 4z"/><path d="M3 9v7l9 4 9-4V9"/><path d="M12 13v7"/>',
+    'Bags': '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+    'Napkins': '<path d="M4 4h16v10l-6 6H4z"/><path d="M20 14h-6v6"/>',
+    'Papers': '<path d="M6 3h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9.5 8h5"/><path d="M9.5 12h5"/>',
+    'Stickers': '<path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 3v5a4 4 0 0 0 4 4h5"/><path d="M12 3l9 9"/>'
+  };
+  function iconSvg(type) {
+    return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICON_PATHS[type] + '</svg>';
+  }
+
+  var VOLUMES = ['Up to 10,000', '10,000 to 25,000', '25,000 to 50,000', '50,000 to 250,000', '250,000 or more', 'Not sure'];
+  var PRINTS = ['Plain', '1', '2', '3', '4+', 'Full colour', 'Not sure'];
+  var PRINT_TEXT = { 'Plain': 'Plain', '1': '1 colour', '2': '2 colours', '3': '3 colours', '4+': '4+ colours', 'Full colour': 'Full colour', 'Not sure': 'Not sure' };
+  var COVERAGE = ['25%', '50%', '100%', 'Not sure'];
+  var DELIVERIES = ['One drop', 'Spread through the year', 'Not sure'];
+  var SITES = ['1 to 4', '5 to 20', '21+'];
+  var PER = ['per unit', 'per case'];
+  // Web3Forms access key: public by design (docs.web3forms.com/getting-started/faq).
+  var WEB3FORMS_KEY = '38ffb926-605a-4db9-b590-f9e8aa03ddf9';
+
+  var MSG = {
+    type: 'Pick what you want priced.',
+    subType: 'Pick a type, or "Not sure".',
+    size: "Add the size. We can't quote without it.",
+    price: 'Add your current price, or tap "I\'ll send an invoice instead".',
+    priceFormat: 'Enter a price above £0, with up to 4 decimal places.',
+    units: 'Add how many come in a case.',
+    pickOne: 'Pick one, or "Not sure".',
+    name: 'Add your name.',
+    email: 'Add a work email we can reply to.',
+    company: 'Add your company name.'
+  };
+
+  // ---------- State ----------
+  var state = {
+    type: null, subType: null, volume: null, print: null,
+    material: null, coverage: null, deliveries: null, sites: null,
+    per: 'per unit', invoice: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    tiles: $('tiles'), fSub: $('f-subType'), subPills: $('subTypePills'),
+    size: $('size'), amount: $('amount'), moneyWrap: $('moneyWrap'), perPills: $('perPills'),
+    invoice: $('invoicePill'), fUnits: $('f-units'), units: $('units'),
+    volumePills: $('volumePills'), printPills: $('printPills'),
+    moreToggle: $('moreToggle'), morePanel: $('morePanel'),
+    materialPills: $('materialPills'), materialHint: $('materialHint'),
+    coveragePills: $('coveragePills'), deliveriesPills: $('deliveriesPills'),
+    name: $('name'), email: $('email'), company: $('company'), phone: $('phone'),
+    sitesPills: $('sitesPills'), spend: $('spend'),
+    submit: $('submitBtn'), formView: $('formView'), thanksView: $('thanksView'),
+    thanksHeading: $('thanksHeading'), thanksBody: $('thanksBody')
+  };
+
+  // ---------- Pill groups ----------
+  function renderPills(container, options, key, required, onChange) {
+    container.innerHTML = '';
+    options.forEach(function (label) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(state[key] === label));
+      b.addEventListener('click', function () {
+        if (state[key] === label) {
+          if (!required) state[key] = null;
+        } else {
+          state[key] = label;
+        }
+        syncPills(container, key);
+        if (onChange) onChange();
+        refresh();
+      });
+      container.appendChild(b);
+    });
+  }
+  function syncPills(container, key) {
+    Array.prototype.forEach.call(container.querySelectorAll('.pill'), function (b) {
+      b.setAttribute('aria-pressed', String(state[key] === b.textContent));
+    });
+  }
+
+  // ---------- Tiles ----------
+  Object.keys(TYPES).forEach(function (name) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.setAttribute('aria-pressed', 'false');
+    b.dataset.type = name;
+    var ico = document.createElement('span');
+    ico.className = 'ico';
+    ico.setAttribute('aria-hidden', 'true');
+    ico.innerHTML = iconSvg(name);
+    var lbl = document.createElement('span');
+    lbl.textContent = name;
+    b.appendChild(ico);
+    b.appendChild(lbl);
+    b.addEventListener('click', function () { chooseType(name); });
+    el.tiles.appendChild(b);
+  });
+
+  function chooseType(name) {
+    if (state.type !== name) {
+      state.type = name;
+      state.subType = null;   // changing tile clears sub-type and material only
+      state.material = null;
+      hideErr('subType');
+    }
+    Array.prototype.forEach.call(el.tiles.children, function (t) {
+      t.setAttribute('aria-pressed', String(t.dataset.type === name));
+    });
+    var t = TYPES[name];
+    el.size.placeholder = t.size;
+    if (t.sub) {
+      renderPills(el.subPills, t.sub, 'subType', true);
+      el.fSub.hidden = false;
+    } else {
+      el.subPills.innerHTML = '';
+      el.fSub.hidden = true;
+    }
+    renderPills(el.materialPills, t.mat, 'material', false);
+    el.materialHint.hidden = true;
+    refresh();
+  }
+
+  // ---------- Static pill groups ----------
+  renderPills(el.volumePills, VOLUMES, 'volume', true);
+  renderPills(el.printPills, PRINTS, 'print', true);
+  renderPills(el.coveragePills, COVERAGE, 'coverage', false);
+  renderPills(el.deliveriesPills, DELIVERIES, 'deliveries', false);
+  renderPills(el.sitesPills, SITES, 'sites', false);
+  renderPills(el.perPills, PER, 'per', true, function () {
+    el.fUnits.hidden = state.per !== 'per case';
+    if (state.per !== 'per case') { el.units.value = ''; hideErr('units'); }
+  });
+
+  // ---------- Invoice toggle ----------
+  el.invoice.addEventListener('click', function () {
+    state.invoice = !state.invoice;
+    el.invoice.setAttribute('aria-pressed', String(state.invoice));
+    el.amount.value = '';
+    el.units.value = '';
+    state.per = state.invoice ? null : 'per unit';
+    syncPills(el.perPills, 'per');
+    el.amount.disabled = state.invoice;
+    el.units.disabled = state.invoice;
+    el.moneyWrap.classList.toggle('is-disabled', state.invoice);
+    Array.prototype.forEach.call(el.perPills.querySelectorAll('.pill'), function (b) { b.disabled = state.invoice; });
+    el.fUnits.hidden = true;
+    hideErr('units');
+    refresh();
+  });
+
+  // ---------- More details ----------
+  el.moreToggle.addEventListener('click', function () {
+    var open = el.moreToggle.getAttribute('aria-expanded') === 'true';
+    el.moreToggle.setAttribute('aria-expanded', String(!open));
+    el.morePanel.hidden = open;
+  });
+
+  // ---------- Text inputs ----------
+  el.spend.addEventListener('input', function () {
+    var digits = el.spend.value.replace(/\D/g, '');
+    if (digits !== el.spend.value) el.spend.value = digits;
+  });
+  [el.size, el.amount, el.units, el.name, el.email, el.company, el.phone, el.spend].forEach(function (i) {
+    i.addEventListener('input', refresh);
+  });
+
+  // ---------- Helpers ----------
+  function amountText() { return el.amount.value.trim().replace(/^£\s*/, ''); }
+  function priceValid(v) { return /^(\d+(\.\d{1,4})?|\.\d{1,4})$/.test(v) && parseFloat(v) > 0; }
+  function unitsValid(v) { return /^\d+$/.test(v) && parseInt(v, 10) >= 1; }
+  function emailValid(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function money(n) { return n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); }
+  function orNull(v) { v = v.trim(); return v ? v : null; }
+
+  // ---------- Validation ----------
+  var ORDER = ['type', 'subType', 'size', 'price', 'units', 'volume', 'print', 'name', 'email', 'company'];
+  var CHECKS = {
+    type: function () { return state.type ? null : MSG.type; },
+    subType: function () { return (!state.type || !TYPES[state.type].sub || state.subType) ? null : MSG.subType; },
+    size: function () { return el.size.value.trim() ? null : MSG.size; },
+    price: function () {
+      if (state.invoice) return null;
+      var v = amountText();
+      if (!v) return MSG.price;
+      return priceValid(v) ? null : MSG.priceFormat;
+    },
+    units: function () {
+      if (state.invoice || state.per !== 'per case') return null;
+      return unitsValid(el.units.value.trim()) ? null : MSG.units;
+    },
+    volume: function () { return state.volume ? null : MSG.pickOne; },
+    print: function () { return state.print ? null : MSG.pickOne; },
+    name: function () { return el.name.value.trim() ? null : MSG.name; },
+    email: function () { return emailValid(el.email.value.trim()) ? null : MSG.email; },
+    company: function () { return el.company.value.trim() ? null : MSG.company; }
+  };
+  var INPUT_FOR = { size: 'size', price: 'amount', units: 'units', name: 'name', email: 'email', company: 'company' };
+
+  function showErr(key, msg) {
+    var e = $('err-' + key);
+    e.textContent = msg;
+    e.hidden = false;
+    if (INPUT_FOR[key]) el[INPUT_FOR[key]].setAttribute('aria-invalid', 'true');
+  }
+  function hideErr(key) {
+    var e = $('err-' + key);
+    e.hidden = true;
+    e.textContent = '';
+    if (INPUT_FOR[key]) el[INPUT_FOR[key]].removeAttribute('aria-invalid');
+  }
+  function focusTarget(key) {
+    switch (key) {
+      case 'type': return el.tiles.querySelector('.tile');
+      case 'subType': return el.subPills.querySelector('.pill');
+      case 'volume': return el.volumePills.querySelector('.pill');
+      case 'print': return el.printPills.querySelector('.pill');
+      default: return el[INPUT_FOR[key]];
+    }
+  }
+
+  // ---------- Summary + live error clearing ----------
+  function setRow(id, value, emptyText) {
+    var dd = $(id);
+    dd.textContent = value || emptyText;
+    dd.classList.toggle('empty', !value);
+  }
+  function itemText() {
+    if (!state.type) return null;
+    if (!TYPES[state.type].sub) return state.type;           // Napkins
+    if (!state.subType) return null;
+    if (state.subType === 'Not sure') return state.type + ' (type not sure)';
+    return state.subType;
+  }
+  function priceSummary() {
+    if (state.invoice) return 'Invoice to follow';
+    var v = amountText();
+    if (!priceValid(v)) return null;
+    var amt = '£' + money(parseFloat(v));
+    if (state.per === 'per case') {
+      var u = el.units.value.trim();
+      return unitsValid(u) ? amt + ' per case of ' + parseInt(u, 10).toLocaleString('en-GB') : amt + ' per case';
+    }
+    return amt + ' per unit';
+  }
+  function refresh() {
+    setRow('sum-item', itemText(), 'to add');
+    setRow('sum-size', el.size.value.trim(), 'to add');
+    setRow('sum-volume', state.volume, 'to add');
+    setRow('sum-print', state.print ? PRINT_TEXT[state.print] : null, 'to add');
+    setRow('sum-price', priceSummary(), 'to add');
+    // Errors only appear on submit; once showing, they clear as soon as the field is answered.
+    ORDER.forEach(function (k) {
+      if ($('err-' + k).hidden) return;
+      var m = CHECKS[k]();
+      if (m) showErr(k, m); else hideErr(k);
+    });
+  }
+
+  // ---------- Saving ----------
+  function buildEntry() {
+    var spend = el.spend.value.replace(/\D/g, '');
+    var price = state.invoice
+      ? { mode: 'invoice', amount: null, per: null, unitsPerCase: null }
+      : { mode: 'amount', amount: parseFloat(amountText()), per: state.per,
+          unitsPerCase: state.per === 'per case' ? parseInt(el.units.value.trim(), 10) : null };
+    var now = new Date();
+    return {
+      id: String(now.getTime()),
+      submittedAt: now.toISOString(),
+      type: state.type,
+      subType: TYPES[state.type].sub ? state.subType : null,
+      size: el.size.value.trim(),
+      yearlyVolume: state.volume,
+      printColours: state.print,
+      currentPrice: price,
+      material: state.material,
+      printCoverage: state.coverage,
+      deliveries: state.deliveries,
+      name: el.name.value.trim(),
+      email: el.email.value.trim(),
+      company: el.company.value.trim(),
+      phone: orNull(el.phone.value),
+      sites: state.sites,
+      totalSpend: spend ? parseInt(spend, 10) : null
+    };
+  }
+  function payloadFor(entry) {
+    var p = entry.currentPrice;
+    var priceText = p.mode === 'invoice' ? 'Invoice to follow'
+      : '£' + money(p.amount) + ' ' + p.per + (p.unitsPerCase ? ' (case of ' + p.unitsPerCase.toLocaleString('en-GB') + ')' : '');
+    var dash = function (v) { return v === null || v === undefined || v === '' ? '-' : String(v); };
+    return {
+      access_key: WEB3FORMS_KEY,
+      subject: 'Price check: ' + entry.company + ' - ' + entry.type,
+      from_name: 'Origin Sourcing price check',
+      botcheck: $('botcheck').checked,
+      name: entry.name,
+      email: entry.email,
+      company: entry.company,
+      'Phone': dash(entry.phone),
+      'Item': entry.type + (entry.subType ? ' - ' + entry.subType : ''),
+      'Size': entry.size,
+      'Yearly volume': entry.yearlyVolume,
+      'Print': PRINT_TEXT[entry.printColours] || entry.printColours,
+      'Current price': priceText,
+      'Material': dash(entry.material),
+      'Print coverage': dash(entry.printCoverage),
+      'Deliveries': dash(entry.deliveries),
+      'Sites': dash(entry.sites),
+      'Yearly packaging spend': entry.totalSpend ? '£' + entry.totalSpend.toLocaleString('en-GB') : '-',
+      'Marketing updates': $('marketing').checked ? 'yes' : 'no'
+    };
+  }
+  var sending = false;
+  function sendEntry(entry) {
+    return fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payloadFor(entry))
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || !data || data.success !== true) throw new Error('send failed');
+      });
+    });
+  }
+
+  // ---------- Submit ----------
+  el.submit.addEventListener('click', function () {
+    var failed = [];
+    ORDER.forEach(function (k) {
+      var m = CHECKS[k]();
+      if (m) { showErr(k, m); failed.push(k); } else { hideErr(k); }
+    });
+    if (failed.length) {
+      var field = $('f-' + failed[0]) || $('err-' + failed[0]);
+      field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var t = focusTarget(failed[0]);
+      if (t) t.focus({ preventScroll: true });
+      return;
+    }
+    if (sending) return;
+    var entry = buildEntry();
+    var errBox = $('sendErr');
+    errBox.hidden = true;
+    errBox.textContent = '';
+    sending = true;
+    el.submit.disabled = true;
+    el.submit.textContent = 'Sending...';
+    sendEntry(entry).then(function () {
+      showThanks(entry);
+    }).catch(function () {
+      // No details in the page or console: just a plain message, answers kept.
+      errBox.textContent = "Sorry, that didn't send. Please try again, or email your details to info@originsourcing.co.uk.";
+      errBox.hidden = false;
+    }).then(function () {
+      sending = false;
+      el.submit.disabled = false;
+      el.submit.textContent = 'Get my price check →';
+    });
+  });
+
+  function showThanks(entry) {
+    var first = entry.name.split(/\s+/)[0];
+    el.thanksHeading.textContent = 'Thanks, ' + first + '. Your price check is in.';
+    el.thanksBody.textContent = "We'll be in touch by the next working day to confirm the details, and you'll have your price within 5 working days of sending this. We'll reply to " + entry.email + ". If you have a photo, artwork or invoice for this item, reply to that email with it.";
+    el.formView.hidden = true;
+    el.thanksView.hidden = false;
+    window.scrollTo(0, 0);
+    el.thanksHeading.focus();
+  }
+
+
+  refresh();
+})();
+</script>
+</body>
+</html>

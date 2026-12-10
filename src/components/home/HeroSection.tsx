@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { ArrowRight, Handshake, BadgePercent, Truck, Shield, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 export function HeroSection() {
@@ -50,7 +49,7 @@ export function HeroSection() {
               </a>
             </Button>
             <Button asChild variant="hero-outline" size="xl">
-              <Link to="/case-studies">View Case Studies</Link>
+              <a href="/price-check">Get a free price check</a>
             </Button>
           </div>
 

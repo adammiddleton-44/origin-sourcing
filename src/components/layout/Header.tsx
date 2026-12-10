@@ -8,6 +8,7 @@ import logo from "@/assets/origin-logo.webp";
 const navigation = [
   { name: "Services", href: "/services" },
   { name: "Case Studies", href: "/case-studies" },
+  { name: "Price check", href: "/price-check" },
   { name: "Blog", href: "/blog" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" },
@@ -113,11 +114,18 @@ export function Header() {
             )}
           </div>
 
-          {navigation.filter(item => item.name !== "Services").map(item => (
-            <Link key={item.name} to={item.href} className={cn("px-4 py-2 rounded-lg text-sm font-medium transition-colors", location.pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted")}>
-              {item.name}
-            </Link>
-          ))}
+          {navigation.filter(item => item.name !== "Services").map(item => {
+            const className = cn("px-4 py-2 rounded-lg text-sm font-medium transition-colors", location.pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted");
+            return item.href === "/price-check" ? (
+              <a key={item.name} href={item.href} className={className}>
+                {item.name}
+              </a>
+            ) : (
+              <Link key={item.name} to={item.href} className={className}>
+                {item.name}
+              </Link>
+            );
+          })}
 
           <Button asChild variant="hero" size="default" className="ml-2">
             <a href="https://app.apollo.io/#/meet/adam_middleton_851/30-min" target="_blank" rel="noopener noreferrer">Book a Call</a>
@@ -169,11 +177,18 @@ export function Header() {
               )}
             </div>
 
-            {navigation.filter(item => item.name !== "Services").map(item => (
-              <Link key={item.name} to={item.href} onClick={() => setMobileMenuOpen(false)} className={cn("block px-4 py-3 rounded-lg text-base font-medium transition-colors", location.pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted")}>
-                {item.name}
-              </Link>
-            ))}
+            {navigation.filter(item => item.name !== "Services").map(item => {
+              const className = cn("block px-4 py-3 rounded-lg text-base font-medium transition-colors", location.pathname === item.href ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted");
+              return item.href === "/price-check" ? (
+                <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)} className={className}>
+                  {item.name}
+                </a>
+              ) : (
+                <Link key={item.name} to={item.href} onClick={() => setMobileMenuOpen(false)} className={className}>
+                  {item.name}
+                </Link>
+              );
+            })}
 
             <div className="pt-2">
               <Button asChild variant="hero" className="w-full">
