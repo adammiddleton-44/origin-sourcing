@@ -26,11 +26,11 @@ export default function Blog() {
       return data;
     }
   });
-  usePrerenderReady(!isLoading);
   const seo = usePageSEO("/blog", {
     fallbackTitle: "Packaging Industry Insights & News",
     fallbackDescription: "Expert insights on packaging purchasing, sustainability, EPR compliance, and supply chain optimization from Origin Sourcing."
   });
+  usePrerenderReady(!isLoading && !seo.isLoading);
   return <Layout>
       <SEO title={seo.title} description={seo.description} canonical="/blog" ogImage={seo.ogImage} noindex={seo.noindex} />
       {/* Hero Section */}

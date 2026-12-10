@@ -13,6 +13,7 @@ interface SEOProps {
     section?: string;
   };
   noindex?: boolean;
+  statusCode?: number;
 }
 
 const BASE_URL = "https://www.originsourcing.co.uk";
@@ -28,8 +29,13 @@ export function SEO({
   ogType = "website",
   article,
   noindex = false,
+  statusCode = 200,
 }: SEOProps) {
-  const fullTitle = title ? `${title} | Origin Sourcing` : DEFAULT_TITLE;
+  const fullTitle = title
+    ? title.toLowerCase().includes("origin sourcing")
+      ? title
+      : `${title} | Origin Sourcing`
+    : DEFAULT_TITLE;
   const fullCanonical = canonical ? `${BASE_URL}${canonical}` : BASE_URL;
 
   return (
@@ -39,6 +45,7 @@ export function SEO({
       <meta name="description" content={description} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={fullCanonical} />
+      <meta name="prerender-status-code" content={String(statusCode)} />
 
       {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />

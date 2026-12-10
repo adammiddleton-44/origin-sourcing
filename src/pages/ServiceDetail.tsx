@@ -53,7 +53,6 @@ const customPageMap: Record<string, React.ComponentType<{ prevService: { id: str
 };
 
 const ServiceDetail = () => {
-  usePrerenderReady(true);
   const {
     serviceId
   } = useParams<{
@@ -80,6 +79,7 @@ const ServiceDetail = () => {
     fallbackTitle: service?.title,
     fallbackDescription: service?.short_description
   });
+  usePrerenderReady(!isLoading && !seo.isLoading);
   if (isLoading) {
     return <LoadingSpinner />;
   }
