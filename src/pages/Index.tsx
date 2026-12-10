@@ -9,11 +9,11 @@ import { SEO } from "@/components/SEO";
 import { usePageSEO } from "@/hooks/usePageSEO";
 import { usePrerenderReady } from "@/hooks/usePrerenderReady";
 const Index = () => {
-  usePrerenderReady(true);
   const seo = usePageSEO("/", {
     fallbackTitle: "Packaging Purchasing Consultancy for Multi-Site Operators",
     fallbackDescription: "Independent UK packaging purchasing and procurement consultancy helping multi-site food service, retail and FMCG operators cut cost by 20-30% with smarter buying and 3PL fulfilment."
   });
+  usePrerenderReady(!seo.isLoading);
   return <Layout>
       <SEO title={seo.title} description={seo.description} canonical="/" ogImage={seo.ogImage} noindex={seo.noindex} />
       <HeroSection />

@@ -51,67 +51,74 @@ serve(async (req) => {
       throw caseStudiesError;
     }
 
+    const today = new Date().toISOString().split('T')[0];
+    const toDate = (value: string | null | undefined) =>
+      value ? new Date(value).toISOString().split('T')[0] : null;
+
+    // Collect entries keyed by full URL so each URL is written once.
+    // page_seo rows go in first; later blog post / case study entries for the
+    // same URL only update lastmod, and only if newer.
+    type Entry = { lastmod: string; changefreq: string; priority: string };
+    const entries = new Map<string, Entry>();
+
+    const addOrUpdate = (loc: string, entry: Entry) => {
+      const existing = entries.get(loc);
+      if (!existing) {
+        entries.set(loc, entry);
+      } else if (entry.lastmod > existing.lastmod) {
+        existing.lastmod = entry.lastmod;
+      }
+    };
+
+    // Static pages
+    for (const page of pages || []) {
+      const priority = page.page_path === '/' ? '1.0' :
+                       page.page_path.startsWith('/services') ? '0.9' : '0.8';
+      const changefreq = page.page_path === '/blog' ? 'weekly' : 'monthly';
+
+      addOrUpdate(`${BASE_URL}${page.page_path}`, {
+        lastmod: toDate(page.updated_at) ?? today,
+        changefreq,
+        priority,
+      });
+    }
+
+    // Blog posts
+    for (const post of posts || []) {
+      addOrUpdate(`${BASE_URL}/blog/${post.slug}`, {
+        lastmod: toDate(post.updated_at) ?? toDate(post.published_at) ?? today,
+        changefreq: 'monthly',
+        priority: '0.7',
+      });
+    }
+
+    // Case studies
+    for (const cs of caseStudies || []) {
+      addOrUpdate(`${BASE_URL}/case-studies/${cs.id}`, {
+        lastmod: toDate(cs.updated_at) ?? today,
+        changefreq: 'monthly',
+        priority: '0.7',
+      });
+    }
+
     // Build sitemap XML
     let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 `;
 
-    // Add static pages
-    for (const page of pages || []) {
-      const lastmod = page.updated_at 
-        ? new Date(page.updated_at).toISOString().split('T')[0] 
-        : new Date().toISOString().split('T')[0];
-      
-      const priority = page.page_path === '/' ? '1.0' : 
-                       page.page_path.startsWith('/services') ? '0.9' : '0.8';
-      
-      const changefreq = page.page_path === '/blog' ? 'weekly' : 'monthly';
-
+    for (const [loc, entry] of entries) {
       sitemap += `  <url>
-    <loc>${BASE_URL}${page.page_path}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>
-`;
-    }
-
-    // Add blog posts
-    for (const post of posts || []) {
-      const lastmod = post.updated_at 
-        ? new Date(post.updated_at).toISOString().split('T')[0]
-        : post.published_at
-        ? new Date(post.published_at).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0];
-
-      sitemap += `  <url>
-    <loc>${BASE_URL}/blog/${post.slug}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-`;
-    }
-
-    // Add case studies
-    for (const cs of caseStudies || []) {
-      const lastmod = cs.updated_at
-        ? new Date(cs.updated_at).toISOString().split('T')[0]
-        : new Date().toISOString().split('T')[0];
-
-      sitemap += `  <url>
-    <loc>${BASE_URL}/case-studies/${cs.id}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>${loc}</loc>
+    <lastmod>${entry.lastmod}</lastmod>
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
   </url>
 `;
     }
 
     sitemap += `</urlset>`;
 
-    const totalUrls = (pages?.length || 0) + (posts?.length || 0) + (caseStudies?.length || 0);
-    console.log('Sitemap generated successfully with', totalUrls, 'URLs');
+    console.log('Sitemap generated successfully with', entries.size, 'URLs');
 
     return new Response(sitemap, {
       headers: { 

@@ -13,6 +13,7 @@ interface SEOProps {
     section?: string;
   };
   noindex?: boolean;
+  statusCode?: number;
 }
 
 const BASE_URL = "https://www.originsourcing.co.uk";
@@ -24,13 +25,20 @@ export function SEO({
   title,
   description = DEFAULT_DESCRIPTION,
   canonical,
-  ogImage = DEFAULT_OG_IMAGE,
+  ogImage,
   ogType = "website",
   article,
   noindex = false,
+  statusCode = 200,
 }: SEOProps) {
-  const fullTitle = title ? `${title} | Origin Sourcing` : DEFAULT_TITLE;
+  const fullTitle = title
+    ? title.toLowerCase().includes("origin sourcing")
+      ? title
+      : `${title} | Origin Sourcing`
+    : DEFAULT_TITLE;
   const fullCanonical = canonical ? `${BASE_URL}${canonical}` : BASE_URL;
+  // page_seo rows can hold null, which a default parameter does not replace
+  const image = ogImage || DEFAULT_OG_IMAGE;
 
   return (
     <Helmet>
@@ -39,13 +47,14 @@ export function SEO({
       <meta name="description" content={description} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={fullCanonical} />
+      <meta name="prerender-status-code" content={String(statusCode)} />
 
       {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content={ogType} />
       <meta property="og:url" content={fullCanonical} />
-      <meta property="og:image" content={ogImage} />
+      <meta property="og:image" content={image} />
       <meta property="og:site_name" content="Origin Sourcing" />
       <meta property="og:locale" content="en_GB" />
 
@@ -53,7 +62,7 @@ export function SEO({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={ogImage} />
+      <meta name="twitter:image" content={image} />
 
       {/* Article Meta (for blog posts) */}
       {article?.publishedTime && (

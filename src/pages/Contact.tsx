@@ -30,7 +30,6 @@ const contactInfo = [{
   href: null
 }];
 const Contact = () => {
-  usePrerenderReady(true);
   const {
     toast
   } = useToast();
@@ -50,6 +49,7 @@ const Contact = () => {
     fallbackTitle: "Get in Touch",
     fallbackDescription: "Contact Origin Sourcing for expert packaging purchasing consultancy. Get a free consultation today."
   });
+  usePrerenderReady(!seo.isLoading);
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.name.trim()) {

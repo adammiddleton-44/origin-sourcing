@@ -28,7 +28,7 @@ export default function BlogPost() {
     },
     enabled: !!slug
   });
-  usePrerenderReady(!isLoading && !!post);
+  usePrerenderReady(!isLoading);
 
   if (isLoading) {
     return (
@@ -53,6 +53,7 @@ export default function BlogPost() {
   if (error || !post) {
     return (
       <Layout>
+        <SEO title="Post Not Found" noindex statusCode={404} />
         <section className="py-20 md:py-28 bg-background">
           <div className="container-narrow max-w-4xl text-center">
             <h1 className="font-heading text-3xl font-bold text-foreground mb-4">

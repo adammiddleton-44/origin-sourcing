@@ -62,7 +62,6 @@ const iconMap: Record<string, LucideIcon> = {
   Shield
 };
 const CaseStudyDetail = () => {
-  usePrerenderReady(true);
   const {
     caseId
   } = useParams<{
@@ -89,6 +88,7 @@ const CaseStudyDetail = () => {
     fallbackTitle: caseStudy ? `${caseStudy.client} Case Study` : "Case Study",
     fallbackDescription: caseStudy?.challenge || "Discover how Origin Sourcing helped transform packaging purchasing."
   });
+  usePrerenderReady(!isLoading && !seo.isLoading);
   if (isLoading) {
     return <LoadingSpinner />;
   }

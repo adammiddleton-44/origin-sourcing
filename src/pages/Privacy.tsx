@@ -133,7 +133,7 @@ const Privacy = () => {
               Our website uses essential cookies that are necessary for the website to function properly. These cookies do not collect personal information and cannot be disabled.
             </p>
             <p className="text-muted-foreground mb-4">
-              We do not use tracking cookies or third-party analytics that would require your consent.
+              We use Google Analytics to understand how visitors use this website, and the Apollo website tracker to identify which companies visit. Both may set cookies in your browser.
             </p>
 
             <h2 className="text-2xl font-heading font-bold text-foreground mt-8 mb-4">9. Data Security</h2>
