@@ -122,6 +122,13 @@ export function Footer() {
             <Link to="/terms" className="text-card/50 hover:text-primary transition-colors">
               Terms of Service
             </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-cookie-settings"))}
+              className="text-card/50 hover:text-primary transition-colors"
+            >
+              Cookie settings
+            </button>
             {isAdmin && (
               <Link to="/admin" className="text-card/50 hover:text-primary transition-colors">
                 Admin
