@@ -4,27 +4,63 @@ import { Button } from "@/components/ui/button";
 import { Cookie } from "lucide-react";
 
 const COOKIE_CONSENT_KEY = "cookie-consent";
+const OPEN_COOKIE_SETTINGS_EVENT = "open-cookie-settings";
+
+declare global {
+  interface Window {
+    loadAnalytics?: () => void;
+  }
+}
+
+function readConsent(): string | null {
+  try {
+    return localStorage.getItem(COOKIE_CONSENT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveConsent(value: "accepted" | "declined") {
+  try {
+    localStorage.setItem(COOKIE_CONSENT_KEY, value);
+  } catch {
+    // Storage unavailable (e.g. blocked): the choice applies to this page view only
+  }
+}
 
 export function CookieConsent() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (!consent) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (!readConsent()) {
       // Small delay for smoother UX
-      const timer = setTimeout(() => setShowBanner(true), 500);
-      return () => clearTimeout(timer);
+      timer = setTimeout(() => setShowBanner(true), 500);
     }
+
+    const openSettings = () => setShowBanner(true);
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+    };
   }, []);
 
   const handleAccept = () => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, "accepted");
+    saveConsent("accepted");
     setShowBanner(false);
+    window.loadAnalytics?.();
   };
 
   const handleDecline = () => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, "declined");
+    const wasAccepted = readConsent() === "accepted";
+    saveConsent("declined");
     setShowBanner(false);
+    if (wasAccepted) {
+      // Analytics scripts are already running on this page: reload so they stop
+      window.location.reload();
+    }
   };
 
   if (!showBanner) return null;
@@ -37,8 +73,8 @@ export function CookieConsent() {
             <Cookie className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
             <div className="text-sm text-muted-foreground">
               <p>
-                We use cookies to ensure our website functions correctly and to improve your experience.
-                By clicking "Accept", you consent to our use of essential cookies. 
+                We'd like to use analytics cookies from Google Analytics and Apollo to see how our website is used and which companies visit.
+                They only load if you click Accept. You can change your mind any time with Cookie settings at the bottom of the page.
                 Read more in our{" "}
                 <Link to="/privacy" className="text-primary hover:underline">
                   Privacy Policy
@@ -47,10 +83,10 @@ export function CookieConsent() {
             </div>
           </div>
           <div className="flex gap-3 flex-shrink-0">
-            <Button variant="outline" size="sm" onClick={handleDecline}>
+            <Button variant="outline" size="sm" className="min-w-24" onClick={handleDecline}>
               Decline
             </Button>
-            <Button size="sm" onClick={handleAccept}>
+            <Button variant="outline" size="sm" className="min-w-24" onClick={handleAccept}>
               Accept
             </Button>
           </div>

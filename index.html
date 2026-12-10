@@ -54,6 +54,9 @@
   <script>
     (function () {
       function loadAnalytics() {
+        if (window.__analyticsLoaded) return;
+        window.__analyticsLoaded = true;
+
         // Google Analytics 4
         var gaScript = document.createElement('script');
         gaScript.async = true;
@@ -86,10 +89,17 @@
         }
       }
 
-      if (document.readyState === 'complete') {
-        schedule();
-      } else {
-        window.addEventListener('load', schedule, { once: true });
+      window.loadAnalytics = loadAnalytics;
+
+      // Only load analytics for visitors who clicked Accept on the cookie banner
+      var accepted;
+      try { accepted = localStorage.getItem('cookie-consent') === 'accepted'; } catch (e) { accepted = false; }
+      if (accepted) {
+        if (document.readyState === 'complete') {
+          schedule();
+        } else {
+          window.addEventListener('load', schedule, { once: true });
+        }
       }
     })();
   </script>

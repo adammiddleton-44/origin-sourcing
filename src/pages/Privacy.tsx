@@ -26,7 +26,7 @@ const Privacy = () => {
               Privacy <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Policy</span>
             </h1>
             <p className="text-muted-foreground">
-              Last updated: 9 December 2026
+              Last updated: 10 December 2026
             </p>
           </div>
         </div>
@@ -88,6 +88,8 @@ const Privacy = () => {
                   <li><strong>Web3Forms:</strong> sends us an email when you submit a form</li>
                   <li><strong>Klaviyo:</strong> sends our newsletter and marketing emails, only if you have opted in</li>
                   <li><strong>Netlify:</strong> hosts our website</li>
+                  <li><strong>Google Analytics:</strong> measures how our website is used, only if you accept cookies</li>
+                  <li><strong>Apollo.io:</strong> identifies which companies visit our website, only if you accept cookies</li>
                   <li><strong>Business software:</strong> the tools we use for email, documents, customer records and booking calls</li>
                 </ul>
               </li>
@@ -130,10 +132,7 @@ const Privacy = () => {
 
             <h2 className="text-2xl font-heading font-bold text-foreground mt-8 mb-4">8. Cookie Policy</h2>
             <p className="text-muted-foreground mb-4">
-              Our website uses essential cookies that are necessary for the website to function properly. These cookies do not collect personal information and cannot be disabled.
-            </p>
-            <p className="text-muted-foreground mb-4">
-              We use Google Analytics to understand how visitors use this website, and the Apollo website tracker to identify which companies visit. Both may set cookies in your browser.
+              We only use analytics cookies if you click Accept on our cookie banner. Google Analytics helps us understand how visitors use this website, and the Apollo website tracker helps us see which companies visit. If you click Decline, or make no choice, neither is loaded. You can change your choice at any time with the Cookie settings link at the bottom of every page. Cookies already set stay in your browser until they expire, or until you clear them.
             </p>
 
             <h2 className="text-2xl font-heading font-bold text-foreground mt-8 mb-4">9. Data Security</h2>
